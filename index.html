@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HASIL GABUT DOANGG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        #wallpaper {
+            position: absolute;
+            width: 100%; height: 100%;
+            background: url('background.gif') no-repeat center center;
+            background-size: cover;
+            transition: filter 1s ease;
+        }
+
+        #overlay {
+            position: absolute;
+            width: 100%; height: 100%;
+            background-color: black;
+            opacity: 0;
+            transition: opacity 1s ease;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        #clock-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 105;
+            text-align: center;
+            color: #00ff00; 
+            text-shadow: 0 0 10px #00ff00;
+            display: none; 
+            transition: opacity 1s ease;
+        }
+        #time-display { font-size: 40px; margin-bottom: 10px; }
+        #date-display { font-size: 14px; color: #fff; text-shadow: none; }
+
+        #start-btn {
+            position: absolute;
+            z-index: 110;
+            padding: 20px;
+            background: #fff;
+            border: 4px solid #000;
+            font-family: 'Press Start 2P', cursive;
+            cursor: pointer;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        #cake-container {
+            position: absolute;
+            top: 48%; left: 50%; 
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            opacity: 0;
+            display: none;
+            pointer-events: none; 
+            transition: opacity 1s ease;
+            text-align: center;
+            width: 100%;
+        }
+
+        #cake-image { 
+            width: 180px;
+            display: block;
+            margin: 0 auto;
+        }
+        
+        #flame {
+            position: absolute;
+            width: 25px; 
+            height: auto;
+            display: none;
+            z-index: 11;
+            top: -80px; 
+            left: calc(50% - 12.5px); 
+        }
+
+        #smoke-group {
+            position: absolute;
+            top: -65px; 
+            left: 50%;
+            z-index: 100;
+            display: none; 
+        }
+
+        .puff {
+            position: absolute;
+            width: 12px; height: 12px;
+            background-color: rgba(200, 200, 200, 0.85);
+            border-radius: 4px; 
+            opacity: 0;
+        }
+
+        .puff-1 { animation: rise-1 1s ease-out forwards; animation-delay: 0s; }
+        .puff-2 { animation: rise-2 1.2s ease-out forwards; animation-delay: 0.15s; }
+        .puff-3 { animation: rise-3 1.1s ease-out forwards; animation-delay: 0.3s; }
+        .puff-4 { animation: rise-4 1.3s ease-out forwards; animation-delay: 0.45s; }
+
+        @keyframes rise-1 { 0% {opacity: 1; transform: translate(-50%, 0) scale(1);} 100% {opacity: 0; transform: translate(-150%, -50px) scale(3);} }
+        @keyframes rise-2 { 0% {opacity: 1; transform: translate(-50%, 0) scale(1);} 100% {opacity: 0; transform: translate(100%, -70px) scale(2.5);} }
+        @keyframes rise-3 { 0% {opacity: 1; transform: translate(-50%, 0) scale(1);} 100% {opacity: 0; transform: translate(-200%, -90px) scale(3.5);} }
+        @keyframes rise-4 { 0% {opacity: 1; transform: translate(-50%, 0) scale(1);} 100% {opacity: 0; transform: translate(150%, -60px) scale(2);} }
+
+        .letter {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px) scale(0.8);
+            animation:
+                letter-in 0.4s forwards,
+                levelup-loop 1.5s ease-in-out infinite;
+            color: #ffd700;
+            text-shadow:
+                2px 2px 0px #000,
+                0 0 10px #ffd700,
+                0 0 20px #ffea00;
+        }
+
+        .wave-letter {
+            display: inline-block;
+            font-size: 16px;
+            text-shadow: 2px 2px 0px #000;
+            animation: waveAnimation 1.2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes waveAnimation {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-12px); }
+        }
+
+        .wave-letter:nth-child(7n+1) { color: #ff3366; }
+        .wave-letter:nth-child(7n+2) { color: #ff9933; }
+        .wave-letter:nth-child(7n+3) { color: #ffff33; }
+        .wave-letter:nth-child(7n+4) { color: #33cc33; }
+        .wave-letter:nth-child(7n+5) { color: #3399ff; }
+        .wave-letter:nth-child(7n+6) { color: #9933ff; }
+        .wave-letter:nth-child(7n+7) { color: #ff33cc; }
+
+        @keyframes letter-in { to { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes levelup-loop {
+            0% { transform: translateY(0px) scale(1); }
+            25% { transform: translateY(-5px) scale(1.08); }
+            50% { transform: translateY(0px) scale(1); }
+            75% { transform: translateY(3px) scale(0.96); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        #top-text {
+            position: absolute;
+            top: 15%; width: 100%;
+            text-align: center;
+            font-size: 14px;
+            z-index: 20;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        #levelup-gif {
+            width: 280px;
+            height: auto;
+            margin: 0 auto;
+            display: none;
+        }
+
+        #gift-display-container {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 30px;
+        }
+
+        #gift-image {
+            width: 200px;
+            height: auto;
+            cursor: pointer;
+        }
+
+        .pulse-effect {
+            animation: pulse-animation 1.2s infinite ease-in-out;
+        }
+
+        @keyframes pulse-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        #gift-hint-text {
+            color: #fff;
+            font-size: 9px;
+            margin-top: 15px;
+            text-shadow: 2px 2px 0px #000;
+            animation: blink 1s infinite;
+        }
+
+        #dialog-container {
+            position: absolute;
+            bottom: 12%; left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 600px;
+            height: 120px;
+            background: url('barchat.png') no-repeat center center;
+            background-size: 100% 100%; 
+            z-index: 30;
+            display: none;
+            padding: 20px;
+            box-sizing: border-box;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #dialog-text { color: #ffffff; font-size: 11px; text-align: center; width: 100%; }
+
+        #bottom-text {
+            position: absolute;
+            bottom: 15%; width: 100%;
+            text-align: center;
+            color: #00ffcc;
+            font-size: 10px;
+            z-index: 20;
+            display: none;
+            animation: blink 1s infinite;
+            text-shadow: 2px 2px 0px #000;
+        }
+
+        @keyframes blink { 50% { opacity: 0.3; } }
+
+        #lighter-container {
+            position: absolute;
+            z-index: 15;
+            display: none;
+            pointer-events: none;
+            transition: all 2s ease-in-out;
+        }
+
+        #spotlight {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200vw; height: 200vh;
+            background: radial-gradient(circle 100px at center, transparent 10%, rgba(0,0,0,0.95) 40%, rgba(0,0,0,0.95) 100%);
+            z-index: -1;
+        }
+
+        #lighter-image { width: 40px; height: auto; }
+
+        .decor-gif { position: absolute; display: none; z-index: 8; pointer-events: none; }
+        .confetti-full { top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+        .firework { bottom: 0; height: 70%; max-height: 400px; }
+        .firework.right { right: 0; }
+        .firework.left { left: 0; transform: scaleX(-1); }
+
+        /* --- ELEMEN KADO SURAT --- */
+        #letter-gif-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 40;
+            display: none;
+        }
+        
+        #letter-gif { 
+            width: 220px; 
+            height: auto; 
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8)) drop-shadow(0 0 5px #fff);
+        }
+
+        #letter-spotlight {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 200vw; height: 200vh;
+            background: radial-gradient(circle 240px at center, transparent 20%, rgba(0,0,0,0.95) 60%, rgba(0,0,0,0.97) 100%);
+            z-index: 35;
+            display: none;
+            pointer-events: none;
+        }
+
+        /* --- BAR SURAT CUSTOM CSS --- */
+        #barsurat-container {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 85%;
+            max-width: 600px;
+            height: 440px;
+            z-index: 50;
+            display: none;
+            padding: 35px 25px;
+            box-sizing: border-box;
+            background-color: #111118;
+            border: 4px solid #ffffff;
+            box-shadow: 
+                0 0 0 4px #000000, 
+                0 0 20px rgba(255, 51, 102, 0.4),
+                inset 0 0 15px rgba(255, 255, 255, 0.1);
+            transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.5s;
+            opacity: 0;
+        }
+
+        #barsurat-title {
+            text-align: center;
+            color: #0026ff;
+            font-size: 13px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            text-shadow: 2px 2px 0px #000000;
+            display: inline-block;
+            width: 100%;
+            opacity: 0;
+        }
+
+        .pop-animation {
+            animation: textPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes textPop {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #barsurat-content {
+            color: #ffffff;
+            font-size: 9px;
+            line-height: 2;
+            text-align: left;
+            height: 280px;
+            overflow-y: auto;
+            white-space: pre-line;
+            padding-right: 5px;
+        }
+
+        #barsurat-content::-webkit-scrollbar { width: 8px; }
+        #barsurat-content::-webkit-scrollbar-track { background: #000; }
+        #barsurat-content::-webkit-scrollbar-thumb { background: #ff3366; border: 2px solid #000; }
+
+        #barsurat-note {
+            position: absolute;
+            bottom: 12px;
+            right: 20px;
+            color: #aaaaaa;
+            font-size: 7px;
+            text-align: right;
+            max-width: 80%;
+            line-height: 1.4;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+
+    <button id="start-btn">KLIK UNTUK MULAI</button>
+
+    <div id="clock-container">
+        <div id="time-display">23:59:56</div>
+        <div id="date-display">15 MEI 2026</div>
+    </div>
+
+    <div id="wallpaper"></div>
+    <div id="overlay"></div>
+
+    <img id="custom-confetti" class="decor-gif confetti-full" src="confetti.gif" alt="confetti">
+    <img id="custom-firework-right" class="decor-gif firework right" src="petasan.gif" alt="petasan kanan">
+    <img id="custom-firework-left" class="decor-gif firework left" src="petasan.gif" alt="petasan kiri">
+
+    <div id="top-text"></div>
+
+    <div id="lighter-container">
+        <div id="spotlight"></div>
+        <img id="lighter-image" src="api.png" alt="api korek">
+    </div>
+
+    <div id="cake-container">
+        <div id="smoke-group">
+            <div class="puff puff-1"></div>
+            <div class="puff puff-2"></div>
+            <div class="puff puff-3"></div>
+            <div class="puff puff-4"></div>
+        </div>
+        
+        <img id="flame" src="apililin.gif" alt="api lilin">
+        <img id="cake-image" src="birthday.png" alt="kue">
+
+        <img id="levelup-gif" src="levelup.gif" alt="Level Up!">
+        
+        <div id="gift-display-container">
+            <img id="gift-image" class="pulse-effect" src="kado.png" alt="Kado Misterius">
+            <div id="gift-hint-text">KETUK KADO UNTUK MEMBUKA</div>
+        </div>
+    </div>
+
+    <div id="letter-spotlight"></div>
+    <div id="letter-gif-container">
+        <img id="letter-gif" src="surat.gif" alt="Animasi Surat">
+    </div>
+
+    <div id="barsurat-container">
+        <div id="barsurat-title"></div>
+        <div id="barsurat-content"></div>
+        <div id="barsurat-note"></div>
+    </div>
+
+    <div id="dialog-container">
+        <div id="dialog-text"></div>
+    </div>
+
+    <div id="bottom-text">TEKAN KUE UNTUK MENIUP LILINNYA!</div>
+
+    <audio id="bgm" src="musik.mp4"></audio> 
+    <audio id="sfx-switch" src="saklar.mp4"></audio>
+    <audio id="sfx-timer" src="timer.mp4"></audio>
+
+    <script>
+        const startBtn = document.getElementById('start-btn');
+        const overlay = document.getElementById('overlay');
+        const clockContainer = document.getElementById('clock-container');
+        const timeDisplay = document.getElementById('time-display');
+        const dateDisplay = document.getElementById('date-display');
+        const cakeContainer = document.getElementById('cake-container');
+        const cakeImage = document.getElementById('cake-image');
+        const lighterContainer = document.getElementById('lighter-container');
+        const flame = document.getElementById('flame');
+        const smokeGroup = document.getElementById('smoke-group'); 
+        const topText = document.getElementById('top-text');
+        const dialogContainer = document.getElementById('dialog-container');
+        const dialogText = document.getElementById('dialog-text');
+        const bottomText = document.getElementById('bottom-text');
+        const bgm = document.getElementById('bgm');
+        const sfxSwitch = document.getElementById('sfx-switch');
+        const sfxTimer = document.getElementById('sfx-timer');
+
+        const levelUpGif = document.getElementById('levelup-gif');
+        const giftDisplayContainer = document.getElementById('gift-display-container');
+        const giftImage = document.getElementById('gift-image');
+        const giftHintText = document.getElementById('gift-hint-text');
+
+        const customConfetti = document.getElementById('custom-confetti');
+        const customFireworkRight = document.getElementById('custom-firework-right');
+        const customFireworkLeft = document.getElementById('custom-firework-left');
+
+        const letterSpotlight = document.getElementById('letter-spotlight');
+        const letterGifContainer = document.getElementById('letter-gif-container');
+        const barsuratContainer = document.getElementById('barsurat-container');
+        const barsuratTitle = document.getElementById('barsurat-title');
+        const barsuratContent = document.getElementById('barsurat-content');
+        const barsuratNote = document.getElementById('barsurat-note');
+
+        let isBlownOut = false;
+        let songFinished = false;
+        let isGiftOpened = false;
+
+        const lyrics = [
+            { time: 1, text: "Happy Birthday to You..." },
+            { time: 5, text: "Happy Birthday to You..." },
+            { time: 9, text: "Happy Birthday timaa jelle" },
+            { time: 14, text: "Happy Birthday to You! 🎉" }
+        ];
+
+        startBtn.addEventListener('click', () => {
+            startBtn.style.display = 'none';
+            overlay.style.opacity = '1';
+            setTimeout(startClockSequence, 500);
+        });
+
+        cakeContainer.addEventListener('click', () => {
+            if(!songFinished || isBlownOut) return; 
+            isBlownOut = true;
+            playBlowingSequence();
+        });
+
+        // ALUR LANGSUNG: Ketika kado diklik, jalankan GIF kado lalu langsung transisi otomatis ke surat tanpa tombol tambahan
+        giftImage.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if(isGiftOpened) return;
+            isGiftOpened = true;
+            
+            giftImage.classList.remove('pulse-effect');
+            giftImage.src = 'kado.gif'; // Putar GIF buka kado
+            giftHintText.style.display = 'none';
+            
+            // Tunggu durasi GIF kado selesai diputar (~1.5 detik), lalu jalankan transisi surat otomatis
+            setTimeout(() => {
+                executeLetterTransition();
+            }, 1500);
+        });
+
+        function executeLetterTransition() {
+            overlay.style.transition = 'opacity 1.2s ease';
+            overlay.style.opacity = '1';
+            
+            setTimeout(() => {
+                cakeContainer.style.display = 'none';
+                topText.innerHTML = '';
+                customConfetti.style.display = 'none';
+                customFireworkRight.style.display = 'none';
+                customFireworkLeft.style.display = 'none';
+
+                // Munculkan efek cahaya lebar dan GIF surat
+                letterSpotlight.style.display = 'block';
+                letterGifContainer.style.display = 'block';
+                overlay.style.opacity = '0'; 
+                
+                // Animasi surat dibuka berjalan cukup 1 kali
+                setTimeout(() => {
+                    letterSpotlight.style.display = 'none';
+                    letterGifContainer.style.display = 'none';
+                    
+                    // Munculkan Kotak isi surat berbasis CSS murni
+                    barsuratContainer.style.display = 'block';
+                    setTimeout(() => {
+                        barsuratContainer.style.opacity = '1';
+                        barsuratContainer.style.transform = 'translate(-50%, -50%) scale(1)';
+                        
+                        setTimeout(() => {
+                            barsuratTitle.innerHTML = "For my forever annoying sister";
+                            barsuratTitle.classList.add('pop-animation');
+                            
+                            const isiSurat = "Happy birthday timaaa... 🥳\n\nSemoga makin sehat, makin banyak duit, makin bahagia, dan makin sering kirim uang transferan wkwk.\n\nPokoknya semoga semua yang kmu pengenin bisa tercapai tahun ini.\n\nOh iya, semoga setelah nambah umur jadi makin rajin traktir adiknya yg cantik dan imyut inich ya 💅🏻💅🏻";
+                            setTimeout(() => {
+                                typeWriter(isiSurat, barsuratContent, 40);
+                                
+                                const totalKetikTime = isiSurat.length * 40;
+                                setTimeout(() => {
+                                    barsuratNote.innerHTML = "note : aku lgi low money jdi tak ada hadiah. makanya ak buat nih jeee. hehe😅";
+                                    barsuratNote.classList.add('pop-animation');
+                                }, totalKetikTime + 400);
+
+                            }, 600);
+                        }, 500);
+                    }, 500);
+                }, 1600); // 1 kali putaran animasi buka surat
+            }, 1200);
+        }
+
+        function waveTextType(text, element) {
+            element.innerHTML = '';
+            text.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                span.className = 'wave-letter';
+                span.style.animationDelay = `${i * 0.1}s`;
+                element.appendChild(span);
+            });
+        }
+
+        function sequentialType(text, element) {
+            element.innerHTML = '';
+            text.split('').forEach((char, i) => {
+                const span = document.createElement('span');
+                span.textContent = char === ' ' ? '\u00A0' : char;
+                span.className = 'letter';
+                span.style.animationDelay = `${i * 0.08}s, ${i * 0.08}s`;
+                element.appendChild(span);
+            });
+        }
+
+        function typeWriter(text, element, speed = 60) {
+            let i = 0; element.innerHTML = '';
+            function type() {
+                if (i < text.length) { 
+                    if (text.charAt(i) === '\n') {
+                        element.innerHTML += '<br>';
+                    } else {
+                        element.innerHTML += text.charAt(i); 
+                    }
+                    i++; 
+                    setTimeout(type, speed); 
+                }
+            }
+            type();
+        }
+
+        function startClockSequence() {
+            clockContainer.style.display = 'block';
+            let secondsPassed = 0; 
+            sfxTimer.play().catch(()=>{});
+            let clockInterval = setInterval(() => {
+                secondsPassed++;
+                if (secondsPassed === 1) timeDisplay.innerHTML = "23:59:57";
+                if (secondsPassed === 2) timeDisplay.innerHTML = "23:59:58";
+                if (secondsPassed === 3) timeDisplay.innerHTML = "23:59:59";
+                if (secondsPassed === 4) { timeDisplay.innerHTML = "00:00:00"; dateDisplay.innerHTML = "16 MEI 2026"; }
+                if (secondsPassed === 8) {
+                    clearInterval(clockInterval); clockContainer.style.opacity = '0';
+                    setTimeout(() => { clockContainer.style.display = 'none'; playStartSequence(); }, 1000);
+                }
+            }, 1000); 
+        }
+
+        function playStartSequence() {
+            sfxSwitch.play().catch(() => {}); 
+            setTimeout(() => {
+                cakeContainer.style.display = 'block';
+                setTimeout(() => { cakeContainer.style.opacity = '1'; }, 100);
+                setTimeout(() => {
+                    lighterContainer.style.display = 'block';
+                    overlay.style.opacity = '0'; 
+                    lighterContainer.style.left = '10%'; lighterContainer.style.top = '90%';
+                    setTimeout(() => {
+                        lighterContainer.style.left = '48%'; lighterContainer.style.top = '35%'; 
+                        setTimeout(() => {
+                            lighterContainer.style.display = 'none'; flame.style.display = 'block'; 
+                            overlay.style.opacity = '0.5'; bgm.play(); 
+                            
+                            waveTextType("HAPPY BIRTHDAY!", topText);
+                            
+                            dialogContainer.style.display = 'flex'; startLyricsTimeline();
+                        }, 2000); 
+                    }, 100);
+                }, 1500);
+            }, 1000);
+        }
+
+        function startLyricsTimeline() {
+            lyrics.forEach((line) => {
+                setTimeout(() => { if (!isBlownOut) { typeWriter(line.text, dialogText); } }, line.time * 1000);
+            });
+        }
+
+        bgm.onended = function() {
+            songFinished = true; dialogContainer.style.display = 'none'; 
+            bottomText.style.display = 'block'; cakeContainer.style.pointerEvents = 'auto'; 
+        };
+
+        function playBlowingSequence() {
+            bottomText.style.display = 'none';
+            flame.style.display = 'none';
+            smokeGroup.style.display = 'block';
+            overlay.style.opacity = '0.98'; 
+
+            setTimeout(() => {
+                cakeImage.style.display = 'none';
+                smokeGroup.style.display = 'none';
+                overlay.style.opacity = '0'; 
+                
+                sequentialType("LEVEL UP: COMPLETE!", topText);
+                
+                levelUpGif.style.display = 'block';
+                giftDisplayContainer.style.display = 'flex';
+                customConfetti.style.display = 'block';
+                customFireworkRight.style.display = 'block';
+                customFireworkLeft.style.display = 'block';
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
